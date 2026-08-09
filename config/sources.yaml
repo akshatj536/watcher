@@ -1,0 +1,4 @@
+sources:
+  - type: rss
+    name: <something you actually read>
+    url: <feed url>
