@@ -1,4 +1,9 @@
-sources:
-  - type: rss
-    name: <something you actually read>
-    url: <feed url>
+watches:
+  - name: hn-frontpage
+    source: rss
+    url: https://hnrss.org/frontpage
+    criteria: config/criteria/hn.md
+  - name: yt-channel
+    source: rss
+    url: https://www.youtube.com/feeds/videos.xml?channel_id=UCsQoiOrh7jzKmE8NBofhTnQ
+    criteria: config/criteria/yt.md
