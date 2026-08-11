@@ -7,3 +7,26 @@ watches:
     source: rss
     url: https://www.youtube.com/feeds/videos.xml?channel_id=UCsQoiOrh7jzKmE8NBofhTnQ
     criteria: config/criteria/yt.md
+  - name: verge-ai
+    source: rss
+    url: https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
+    criteria: config/criteria/verge-ai.md
+  - name: anthropic-news
+    source: rss
+    url: https://rsshub.bestblogs.dev/anthropic/news
+    criteria: config/criteria/anthropic.md
+    # NOTE: Anthropic has no official RSS feed — this is a third-party mirror.
+    # Verify it resolves on first run; if it's down, drop this watch rather
+    # than build a scraper for one source this early.
+  - name: openai-news
+    source: rss
+    url: https://openai.com/news/rss.xml
+    criteria: config/criteria/openai.md
+  - name: hf-blog
+    source: rss
+    url: https://huggingface.co/blog/feed.xml
+    criteria: config/criteria/hf.md
+  - name: arxiv-cs-ai
+    source: rss
+    url: http://export.arxiv.org/rss/cs.AI
+    criteria: config/criteria/arxiv.md

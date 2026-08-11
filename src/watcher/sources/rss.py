@@ -16,7 +16,10 @@ class RssSource:
         items, latest = [], cutoff
 
         for e in feed.entries:
-            ts = datetime(*e.published_parsed[:6], tzinfo=UTC)
+            ts_struct = e.get("published_parsed") or e.get("updated_parsed")
+            if ts_struct is None:
+                continue
+            ts = datetime(*ts_struct[:6], tzinfo=UTC)
             if cutoff and ts <= cutoff:
                 continue
             items.append(Item(

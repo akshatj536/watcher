@@ -18,14 +18,15 @@ class Verdict:
 
 
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-MODEL = "llama-3.1-8b-instant"
+MODEL = "openai/gpt-oss-20b"
 
 
-def judge(item_text: str, criteria: str) -> Verdict:
+def judge(item_text: str, criteria: str, model: str = MODEL) -> Verdict:
     t0 = time.time()
     resp = client.chat.completions.create(
-        model=MODEL,
-        max_tokens=200,
+        model=model,
+        max_tokens=600,
+        reasoning_effort="low",
         response_format={"type": "json_object"},
         messages=[{
             "role": "user",
@@ -44,5 +45,5 @@ def judge(item_text: str, criteria: str) -> Verdict:
         tokens_in=resp.usage.prompt_tokens,
         tokens_out=resp.usage.completion_tokens,
         latency_ms=int((time.time() - t0) * 1000),
-        model=MODEL,
+        model=model,
     )

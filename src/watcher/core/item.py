@@ -12,6 +12,11 @@ class Item:
     created_at: datetime
     meta: dict
 
+    MAX_BODY_CHARS = 4000
+
     def render(self) -> str:
         url_line = f"URL: {self.url}\n\n" if self.url else ""
-        return f"Title: {self.title}\n\n{url_line}{self.body}"
+        body = self.body[: self.MAX_BODY_CHARS]
+        if len(self.body) > self.MAX_BODY_CHARS:
+            body += " [...truncated]"
+        return f"Title: {self.title}\n\n{url_line}{body}"
