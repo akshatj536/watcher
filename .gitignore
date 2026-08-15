@@ -6,3 +6,4 @@ traces/*.jsonl
 *.db
 .pytest_cache/
 .ruff_cache/
+watcher.lock

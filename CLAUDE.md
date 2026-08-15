@@ -153,13 +153,40 @@ than crashing the whole run. **Status: done** —
 `e.get("published_parsed") or e.get("updated_parsed")`, `continue` if both
 are `None`.
 
-**Outstanding as of Phase 1.5:** a full 7-watch `run.py` pass has not yet
-been verified to complete cleanly start-to-finish in one go (last attempt
-was interrupted mid-`openai-news` before the body-cap fix could be
-re-verified against all 7). `store`'s per-item commits mean this is low-risk
-to resume — a re-run will skip everything already marked seen rather than
-re-judge it — but "all 7 watches complete without error" is still an open
-checklist item, not a confirmed one.
+**Phase 1.5 checklist now closed:** a full 7-watch `run.py` pass completed
+cleanly on 2026-08-15 — `13 judged, 7 relevant, 0 watches failed, 33.8s` at
+`--max-items 2`. This had never happened before the scheduler work below;
+the earlier failures were the `openai-news` backlog blowing the rate limit
+and taking every watch queued behind it down too.
+
+**Scheduler — built 2026-08-15 (unnumbered, ahead of Phase 8).**
+`run.py` gained `--loop`, `--interval` (default 900s) and `--max-items`
+(default 15). Four things had to be fixed first, because each is harmless
+when a human is watching the terminal and severe when nothing is:
+
+1. **Per-watch fault isolation** — one failing watch no longer aborts the
+   whole run. This was the actual cause of `hf-blog` and `arxiv-cs-ai`
+   never running at all in earlier attempts.
+2. **Cursors are never advanced on a failed fetch.** `sources/rss.py` now
+   raises `FeedError` on HTTP >= 400 or an unparseable feed instead of
+   returning `[]`. The old code set the cursor to `now()` when a first fetch
+   returned nothing, which silently skipped that feed's entire backlog
+   forever. The dead Verge URL reproduced this exactly.
+3. **Per-run item cap.** ~1900 items sit in the `openai-news` and `hf-blog`
+   archives; an uncapped run cannot finish under an 8000 TPM ceiling.
+   Items are now sorted **oldest-first** and a watch only calls
+   `set_cursor` once it has fully drained — stopping at the cap holds the
+   cursor back, costing one re-fetch and relying on the seen-table, rather
+   than moving the watermark past unjudged items.
+4. **Rate-limit retry + verdict validation** in `judge.py`. `RateLimitError`
+   backs off and retries; `t0` resets per attempt so `latency_ms` still
+   measures only the successful call and not the sleeps. A `JudgeError` is
+   raised for empty/non-JSON/malformed replies, and `run.py` skips that one
+   item rather than losing the run.
+
+Also: `watcher.lock` (gitignored) prevents an overlapping run, stale locks
+from dead pids are cleared automatically, and `--loop` handles SIGINT/SIGTERM
+by finishing the pass in flight and then exiting 0.
 
 ## Current `sources.yaml` (7 watches, live)
 
@@ -286,8 +313,11 @@ judge something), and a default-when-unsure rule tuned to that feed's volume.
 - Phase 7 — latency profiling, parallel fetches.
 - Phase 8 — Telegram sink (WhatsApp ruled out — no official personal-account
   API, unofficial routes risk bans), daily digest mode, cron/GitHub Actions
-  scheduling. No scheduler of any kind exists yet — `run.py` only ever runs
-  once per manual invocation and exits.
+  scheduling. **Scheduling is now partly done** — see the Scheduler entry in
+  the phase log; `run.py --loop` exists and cron instructions are in
+  `README.md`. Still outstanding here: the Telegram sink, digest mode, and
+  the `Sink` protocol (console + Telegram would be the two implementations
+  that justify it under ground rule #4).
 
 ## Decisions made and why (don't re-ask these)
 
